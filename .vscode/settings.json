@@ -21,5 +21,8 @@
     "http",
     "net"
   ],
-  "java.jdt.ls.java.home": "/usr/lib/jvm/java-21-openjdk-amd64"
+  "java.jdt.ls.java.home": "/usr/lib/jvm/java-21-openjdk-amd64",
+  "chat.tools.terminal.autoApprove": {
+    "openspec": true
+  }
 }

@@ -1,9 +1,11 @@
-import { Box, VStack, Textarea, Field, Select, Input, createListCollection, HStack } from "@chakra-ui/react";
+import { Box, VStack, Textarea, Field, Select, Input, createListCollection, HStack, Text } from "@chakra-ui/react";
 import { Checkbox } from "@chakra-ui/react/checkbox";
 import { useTheme } from '../../contexts/ThemeContext';
 import { lightTheme, darkTheme, transitions, responsiveSpacing } from '../../styles/theme';
 import type { LineData } from '../../hooks/useConversationForm';
 import type { LineType, Participant } from '../../types/types';
+import { useState } from "react";
+import { filterParticipantNames, normalizeParticipantName } from '../../util/participantNames';
 
 const speechOptions = createListCollection({
   items: [
@@ -47,11 +49,14 @@ export function ConversationDateField({ value, onChange }: ConversationDateField
 interface ParticipantEditorProps {
   participants: Participant[];
   onParticipantsChange: (participants: Participant[]) => void;
+  existingNames: string[];
 }
 
-export function ParticipantEditor({ participants, onParticipantsChange }: ParticipantEditorProps) {
+export function ParticipantEditor({ participants, onParticipantsChange, existingNames }: ParticipantEditorProps) {
   const { mode } = useTheme();
   const theme = mode === 'light' ? lightTheme : darkTheme;
+  const [openSuggestionIndex, setOpenSuggestionIndex] = useState<number | null>(null);
+  const [duplicateMessage, setDuplicateMessage] = useState("");
 
   const addParticipant = () => {
     onParticipantsChange([...participants, { name: "", victim: false }]);
@@ -65,6 +70,27 @@ export function ParticipantEditor({ participants, onParticipantsChange }: Partic
     const updated = [...participants];
     updated[index] = { ...updated[index], [field]: value };
     onParticipantsChange(updated);
+  };
+
+  const updateParticipantName = (index: number, value: string) => {
+    const normalizedValue = normalizeParticipantName(value);
+    const duplicate = participants.find((participant, participantIndex) =>
+      participantIndex !== index && normalizeParticipantName(participant.name) === normalizedValue
+    );
+
+    if (normalizedValue && duplicate) {
+      setDuplicateMessage(`Duplicate participant: ${duplicate.name.trim()}`);
+      setOpenSuggestionIndex(null);
+      return;
+    }
+
+    setDuplicateMessage("");
+    updateParticipant(index, "name", value);
+  };
+
+  const selectParticipantName = (index: number, name: string) => {
+    updateParticipantName(index, name);
+    setOpenSuggestionIndex(null);
   };
 
   return (
@@ -106,13 +132,31 @@ export function ParticipantEditor({ participants, onParticipantsChange }: Partic
         <VStack gap={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }} align="stretch">
           {participants.map((participant, index) => (
             <HStack key={index} gap={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}>
-              <Box flex="1">
+              <Box flex="1" position="relative">
                 <Input
                   placeholder="Participant name"
                   value={participant.name}
-                  onChange={(e) => updateParticipant(index, "name", e.target.value)}
+                  onFocus={() => setOpenSuggestionIndex(index)}
+                  onChange={(e) => {
+                    setOpenSuggestionIndex(index);
+                    updateParticipantName(index, e.target.value);
+                  }}
+                  onBlur={() => {
+                    window.setTimeout(() => setOpenSuggestionIndex(null), 100);
+                    updateParticipantName(index, participant.name.trim());
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const matches = filterParticipantNames(existingNames, participant.name);
+                      if (matches.length > 0) {
+                        e.preventDefault();
+                        selectParticipantName(index, matches[0]);
+                      }
+                    }
+                    if (e.key === "Escape") setOpenSuggestionIndex(null);
+                  }}
                   bg={theme.background.tertiary}
-                  borderColor={theme.border.medium}
+                  borderColor={duplicateMessage ? theme.accent.danger : theme.border.medium}
                   color={theme.text.primary}
                   fontSize="14px"
                   px={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
@@ -123,6 +167,49 @@ export function ParticipantEditor({ participants, onParticipantsChange }: Partic
                     outline: 'none',
                   }}
                 />
+                {openSuggestionIndex === index && participant.name.trim() && (
+                  <Box
+                    position="absolute"
+                    zIndex={10}
+                    top="100%"
+                    left="0"
+                    right="0"
+                    mt={1}
+                    bg={theme.background.card}
+                    border="1px solid"
+                    borderColor={theme.border.medium}
+                    borderRadius="6px"
+                    boxShadow={theme.shadow.md}
+                    maxH="160px"
+                    overflowY="auto"
+                  >
+                    {filterParticipantNames(existingNames, participant.name).map((name) => (
+                      <Box
+                        key={name}
+                        display="block"
+                        width="100%"
+                        textAlign="left"
+                        px={3}
+                        py={2}
+                        bg="transparent"
+                        color={theme.text.primary}
+                        fontSize="13px"
+                        cursor="pointer"
+                        _hover={{ bg: theme.background.cardHover }}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => selectParticipantName(index, name)}
+                        role="option"
+                      >
+                        {name}
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+                {participant.name.trim() && !existingNames.some((name) => normalizeParticipantName(name) === normalizeParticipantName(participant.name)) && (
+                  <Text fontSize="12px" color={theme.accent.warning ?? theme.text.secondary} mt={1}>
+                    ⚠️ New participant name
+                  </Text>
+                )}
               </Box>
               <Box>
                 <Checkbox.Root
@@ -166,9 +253,10 @@ export function ParticipantEditor({ participants, onParticipantsChange }: Partic
 interface LineEditorProps {
   lines: LineData[];
   onLineChange: (index: number, field: keyof LineData, value: unknown) => void;
+  existingParticipantNames: string[];
 }
 
-export function LineEditor({ lines, onLineChange }: LineEditorProps) {
+export function LineEditor({ lines, onLineChange, existingParticipantNames }: LineEditorProps) {
   const { mode } = useTheme();
   const theme = mode === 'light' ? lightTheme : darkTheme;
 
@@ -255,6 +343,7 @@ export function LineEditor({ lines, onLineChange }: LineEditorProps) {
               <ParticipantEditor
                 participants={line.participants}
                 onParticipantsChange={(participants) => onLineChange(index, "participants", participants)}
+                existingNames={existingParticipantNames}
               />
             </Box>
           )}

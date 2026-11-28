@@ -4,6 +4,7 @@ import { useToaster } from '../contexts/ToasterContext';
 import { lightTheme, darkTheme, transitions, stylePresets, responsivePadding, responsiveSpacing } from '../styles/theme';
 import { ConversationDateField, LineEditor } from '../components/conversation';
 import { useConversationForm } from '../hooks';
+import { useExistingParticipants } from '../hooks/useExistingParticipants';
 import { useNavigate } from "react-router-dom";
 
 export default function NewQuote() {
@@ -11,6 +12,7 @@ export default function NewQuote() {
     const theme = mode === 'light' ? lightTheme : darkTheme;
     const toaster = useToaster();
     const navigate = useNavigate();
+    const existingParticipantNames = useExistingParticipants();
 
     const handleSuccess = () => {
         toaster.create({
@@ -82,7 +84,7 @@ export default function NewQuote() {
                     <Text fontSize="14px" fontWeight="600" color={theme.text.primary} mb={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}>
                         💬 Conversation Lines
                     </Text>
-                    <LineEditor lines={lines} onLineChange={handleLineChange} />
+                    <LineEditor lines={lines} onLineChange={handleLineChange} existingParticipantNames={existingParticipantNames} />
                 </Box>
 
                 {/* Action Buttons */}
