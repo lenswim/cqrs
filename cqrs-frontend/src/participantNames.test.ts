@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterParticipantNames, getUniqueParticipantNames, normalizeParticipantName } from "./util/participantNames";
+import { buildParticipantListUrl, filterParticipantNames, getUniqueParticipantNames, normalizeParticipantName, participantNameMatches, splitParticipantNames } from "./util/participantNames";
 import conversationSchema from "./schemas/conversationSchema";
 
 describe("participant names", () => {
@@ -45,5 +45,21 @@ describe("participant names", () => {
     const existingNames = ["Ada Lovelace"];
     const enteredName = "Grace Hopper";
     expect(existingNames.some((name) => normalizeParticipantName(name) === normalizeParticipantName(enteredName))).toBe(false);
+  });
+
+  it("builds an encoded participant list URL", () => {
+    const url = buildParticipantListUrl("Ada Lovelace");
+    expect(url).toBe("/listQuotes?participant=Ada%20Lovelace");
+  });
+
+  it("matches exact and split participant names", () => {
+    expect(participantNameMatches("Ada Lovelace", "ada lovelace")).toBe(true);
+    expect(participantNameMatches("Ada Lovelace en Grace Hopper", "Grace Hopper")).toBe(true);
+    expect(participantNameMatches("Ada Lovelace", "Grace Hopper")).toBe(false);
+  });
+
+  it("splits comma and & participant entries", () => {
+    expect(splitParticipantNames("Ada Lovelace, Grace Hopper")).toEqual(["Ada Lovelace", "Grace Hopper"]);
+    expect(splitParticipantNames("Ada Lovelace&Grace Hopper")).toEqual(["Ada Lovelace", "Grace Hopper"]);
   });
 });

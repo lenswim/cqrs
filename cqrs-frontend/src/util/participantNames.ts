@@ -25,3 +25,22 @@ export function filterParticipantNames(names: string[], query: string): string[]
   if (!normalizedQuery) return [];
   return names.filter((name) => normalizeParticipantName(name).includes(normalizedQuery));
 }
+
+export function splitParticipantNames(name: string): string[] {
+  return name
+    .split(/\s+(?:en)\s+|&|,/i)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
+export function participantNameMatches(name: string, selectedName: string): boolean {
+  const normalizedSelected = normalizeParticipantName(selectedName);
+  if (!normalizedSelected) return false;
+
+  const parts = splitParticipantNames(name);
+  return parts.some((part) => normalizeParticipantName(part) === normalizedSelected);
+}
+
+export function buildParticipantListUrl(name: string): string {
+  return `/listQuotes?participant=${encodeURIComponent(name)}`;
+}

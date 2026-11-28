@@ -4,6 +4,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { lightTheme, darkTheme, transitions, stylePresets, responsiveSpacing } from '../styles/theme';
 import { ConversationCard } from '../components/conversation';
 import { useConversationList } from '../hooks';
+import { useSearchParams } from 'react-router-dom';
 
 interface FilterSectionProps<T extends string | number> {
   title: string;
@@ -145,6 +146,8 @@ function FilterSection<T extends string | number>({
 export default function ListQuotes() {
     const { mode } = useTheme();
     const theme = mode === 'light' ? lightTheme : darkTheme;
+    const [searchParams] = useSearchParams();
+    const initialParticipant = searchParams.get('participant');
     const {
         conversations,
         allParticipants,
@@ -157,7 +160,7 @@ export default function ListQuotes() {
         toggleLike,
         likedIds,
         pendingLikeIds,
-    } = useConversationList();
+    } = useConversationList(initialParticipant);
 
     const hasActiveFilters = selectedParticipants.length > 0 || selectedYears.length > 0;
 

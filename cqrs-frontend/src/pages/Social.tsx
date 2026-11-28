@@ -4,7 +4,9 @@ import { useTheme } from '../contexts/ThemeContext';
 import { lightTheme, darkTheme } from '../styles/theme';
 import ForceGraph3D from 'react-force-graph-3d';
 import * as THREE from 'three'
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { buildParticipantListUrl } from '../util/participantNames';
 
 export type Node = { id: string };
 export type Link = { source: string; target: string, count: number };
@@ -19,6 +21,7 @@ export default function SocialGraph3D() {
     const { mode } = useTheme();
     const theme = mode === 'light' ? lightTheme : darkTheme;
 
+    const navigate = useNavigate();
 
     const colorMap = useMemo(() => {
         const map = new Map<string, string>();
@@ -30,26 +33,11 @@ export default function SocialGraph3D() {
         return map;
     }, [nodes]);
 
-    const fgRef = useRef<any>(null);
     return (
         <div style={{ width: "100%", height: "600px" }}>
             <ForceGraph3D<Node, Link>
-                ref={fgRef}
-
                 onNodeClick={(node) => {
-                    const distance = 80; // how close the camera gets
-                    const distRatio =
-                        1 + distance / Math.hypot(node.x!, node.y!, node.z!);
-
-                    fgRef.current?.cameraPosition(
-                        {
-                            x: node.x! * distRatio,
-                            y: node.y! * distRatio,
-                            z: node.z! * distRatio,
-                        },
-                        node, // lookAt
-                        800   // ms transition
-                    );
+                    navigate(buildParticipantListUrl(node.id));
                 }}
 
                 graphData={{ nodes, links }}

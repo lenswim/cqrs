@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Conversation } from '../types/types';
 import { type Node, type Link }  from "../pages/Social";
+import { splitParticipantNames } from '../util/participantNames';
 
 export interface SocialWeb {
   nodes: Node[];
@@ -12,17 +13,12 @@ export function useSocialWeb(conversations: Conversation[]): SocialWeb {
     const nodeSet = new Set<string>();
     const linkMap = new Map<string, number>();
 
-    // Helper to handle corrupt/joined strings
-    const splitNames = (name: string): string[] => {
-      return name.split(/ en | & |,/i).map(n => n.trim()).filter(n => n.length > 0);
-    };
-
     conversations.forEach((convo) => {
       const participants = new Set<string>();
 
       convo.lines.forEach(line => {
         line.participants.forEach(p => {
-          const individualNames = splitNames(p.name);
+          const individualNames = splitParticipantNames(p.name);
           individualNames.forEach(name => participants.add(name));
         });
       });

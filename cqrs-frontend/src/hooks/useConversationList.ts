@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type {Conversation, Punchline} from "../types/types";
 import { supabase } from "../util/supabase";
+import { participantNameMatches, splitParticipantNames } from "../util/participantNames";
 
 const LIKED_CONVERSATIONS_KEY = "cqrs-liked-conversations";
 
@@ -15,9 +16,11 @@ function readPersistedLikedIds(): Set<string> {
   }
 }
 
-export function useConversationList() {
+export function useConversationList(initialParticipant?: string | null) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [selectedParticipants, setSelectedParticipants] = useState<string[]>([]);
+  const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
+    initialParticipant?.trim() ? [initialParticipant.trim()] : []
+  );
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [likedIds, setLikedIds] = useState<Set<string>>(readPersistedLikedIds);
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(new Set());
@@ -83,7 +86,7 @@ export function useConversationList() {
       if (error) {
         throw error;
       }
-    } catch (error) {
+    } catch {
       setLikedIds((prev) => {
         const next = new Set(prev);
         if (previouslyLiked) next.add(conversationId);
@@ -171,11 +174,16 @@ export function useConversationList() {
     };
   }, []);
 
+  useEffect(() => {
+    const trimmed = initialParticipant?.trim();
+    setSelectedParticipants(trimmed ? [trimmed] : []);
+  }, [initialParticipant]);
+
   const allParticipants = Array.from(
     new Set(
       conversations.flatMap(convo =>
         convo.lines.flatMap(line =>
-          line.participants?.map(p => p.name) || []
+          line.participants?.flatMap(p => splitParticipantNames(p.name)) || []
         )
       )
     )
@@ -204,7 +212,11 @@ export function useConversationList() {
   const filteredConversations = conversations.filter(convo => {
     const participantMatch = selectedParticipants.length === 0 ||
       convo.lines.some(line =>
-        line.participants?.some(p => selectedParticipants.includes(p.name))
+        line.participants?.some(p =>
+          selectedParticipants.some(selectedName =>
+            selectedName === p.name || participantNameMatches(p.name, selectedName)
+          )
+        )
       );
 
     const yearMatch = selectedYears.length === 0 ||
