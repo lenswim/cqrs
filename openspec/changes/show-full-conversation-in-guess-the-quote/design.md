@@ -8,7 +8,7 @@ See `proposal.md`. The current implementation builds `QuoteCandidate` from an el
 
 **Goals:**
 - Render all non-empty conversation lines in source order.
-- Hide exactly one participant identity in eligible two-person conversations and use that identity as the answer.
+- Hide exactly one participant identity in eligible one-person and two-person conversations and use that identity as the answer.
 - Remove the pre-filled `Bekend` hint and its submission exception.
 - Preserve existing one-person, three-attempt, typeahead, and outcome behavior.
 
@@ -21,12 +21,12 @@ See `proposal.md`. The current implementation builds `QuoteCandidate` from an el
 ## Decisions
 
 ### Replace final-line and prefilled candidate fields
-Use `hiddenParticipant` and `visibleParticipant` in the quote candidate where applicable, while retaining `participants` for eligibility and answer matching. The existing `answerParticipant` can remain as the hidden participant. For one-person conversations, no participant is hidden and the one participant remains the answer.
+Use `hiddenParticipant` and `visibleParticipant` in the quote candidate where applicable, while retaining `participants` for eligibility and answer matching. For one-person conversations, set `hiddenParticipant` to the sole participant, set `visibleParticipant` to null, and use the same participant as `answerParticipant`. For two-person conversations, randomly choose one participant as hidden and the other as visible.
 
 Alternative considered: keep `prefilledParticipant` internally and reverse it as the answer. This would preserve confusing terminology and make the UI and tests continue to encode the removed behavior, so it is rejected.
 
 ### Match participant names at line level
-Before rendering, split and normalize each line's participant names using the existing participant utilities. A line's identity is visible only when all individual names on the line do not match the hidden participant; for omitted identity, render an anonymous label instead of leaking the name. Combined participant entries must be split consistently with participant counting.
+Before rendering, split and normalize each line's participant names using the existing participant utilities. A line's identity is visible only when all individual names on the line do not match the hidden participant; for omitted identity, render an anonymous label instead of leaking the name. This rule applies in one-person conversations too, so the sole participant is never shown. Combined participant entries must be split consistently with participant counting.
 
 Alternative considered: hide only one exact line or the final line. That would expose or omit context inconsistently and is rejected.
 

@@ -84,7 +84,7 @@ export function getEligibleQuoteCandidates(
       candidates.push({
         conversation,
         participants,
-        hiddenParticipant: null,
+        hiddenParticipant: participants[0],
         visibleParticipant: null,
         answerParticipant: participants[0],
       });

@@ -64,6 +64,18 @@ describe("guess the quote", () => {
     vi.restoreAllMocks();
   });
 
+  it("hides the sole participant and uses it as the answer", () => {
+    const candidates = getEligibleQuoteCandidates([
+      conversation("solo", "2026-11-20", ["Ada Lovelace"]),
+    ], new Date(2026, 10, 29));
+
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].hiddenParticipant).toBe("Ada Lovelace");
+    expect(candidates[0].visibleParticipant).toBeNull();
+    expect(candidates[0].answerParticipant).toBe("Ada Lovelace");
+    expect(getVisibleLineParticipantNames(candidates[0].conversation.lines[0], candidates[0].hiddenParticipant)).toEqual([]);
+  });
+
   it("splits line participant names and removes the hidden participant", () => {
     const line: Line = {
       text: "Samenwerken",

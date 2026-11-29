@@ -7,7 +7,7 @@ The system SHALL select a random conversation only from conversations dated with
 
 #### Scenario: Eligible one-participant conversation
 - **WHEN** the page loads and a recent conversation has exactly one unique individual participant across all of its lines
-- **THEN** the system may select that conversation and require that participant as the answer
+- **THEN** the system hides that participant's identity everywhere in the playable conversation and requires that participant as the answer
 
 #### Scenario: Eligible two-participant conversation
 - **WHEN** the page loads and a recent conversation has exactly two unique individual participants across all of its lines
@@ -54,13 +54,13 @@ The system SHALL display the complete conversation context instead of only one f
 - **THEN** the system renders every non-empty line in the conversation in its original order
 
 #### Scenario: Participant labels on visible lines
-- **WHEN** a displayed line belongs to the participant whose identity is visible
+- **WHEN** a displayed line belongs to a participant whose identity is visible
 - **THEN** the system shows that participant's name with the line
 
-#### Scenario: Omitted participant identity
-- **WHEN** a displayed line belongs to the randomly omitted participant in a two-participant conversation
+#### Scenario: Hidden participant identity
+- **WHEN** a displayed line belongs to the hidden participant in a one-participant or two-participant conversation
 - **THEN** the system does not reveal that participant's name on the line or elsewhere in the playable context
 
 #### Scenario: Single-participant conversation
 - **WHEN** an eligible conversation contains only one unique participant
-- **THEN** the system renders the complete conversation and omits the pre-filled or omitted-participant mechanism
+- **THEN** the system hides that participant on every displayed line and requires that participant as the answer
