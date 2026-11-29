@@ -7,6 +7,7 @@ import NewQuote from "./pages/NewQuote";
 import ListQuotes from "./pages/ListQuotes";
 import Statistics from "./pages/Statistics";
 import SocialGraph from "./pages/Social";
+import GuessTheQuote from "./pages/GuessTheQuote";
 import { Toaster, createToaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from "@chakra-ui/react";
 import { useMemo } from "react";
 
@@ -23,6 +24,7 @@ export default function App() {
                         <Route path="/listQuotes" element={<ListQuotes />} />
                         <Route path="/statistics" element={<Statistics />} />
                         <Route path="/social" element={<SocialGraph />} />
+                        <Route path="/guessTheQuote" element={<GuessTheQuote />} />
                     </Routes>
                     <Toaster toaster={toaster}>
                         {(toast) => (

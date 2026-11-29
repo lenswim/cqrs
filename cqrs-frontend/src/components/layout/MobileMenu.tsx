@@ -15,6 +15,7 @@ export function MobileMenu() {
     { icon: '🏠', label: 'Home', path: '/' },
     { icon: '🔍', label: 'Browse Quotes', path: '/listQuotes' },
     { icon: '✨', label: 'Add Quote', path: '/newQuote' },
+    { icon: '🎯', label: 'Guess the Quote', path: '/guessTheQuote' },
     { icon: '📊', label: 'Statistics', path: '/statistics' },
     { icon: '🕸️', label: 'Social Web', path: '/social' },
     { icon: '📑', label: 'Docs', path: 'https://lenswim.github.io/cqrs/' },
