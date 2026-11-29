@@ -6,6 +6,7 @@ import { supabase } from "../util/supabase";
 import type { Conversation } from "../types/types";
 import {
   getEligibleQuoteCandidates,
+  getPlayableConversationLines,
   getVisibleLineParticipantNames,
   normalizeConversation,
   participantGuessMatches,
@@ -178,8 +179,7 @@ export default function GuessTheQuote() {
           boxShadow={theme.shadow.md}
         >
           <VStack align="stretch" gap={3}>
-            {candidate.conversation.lines
-              .filter((line) => line.text?.trim().length > 0)
+            {getPlayableConversationLines(candidate.conversation)
               .map((line, index) => {
                 const visibleNames = getVisibleLineParticipantNames(line, candidate.hiddenParticipant);
                 const isHiddenLine = candidate.hiddenParticipant !== null && visibleNames.length === 0;

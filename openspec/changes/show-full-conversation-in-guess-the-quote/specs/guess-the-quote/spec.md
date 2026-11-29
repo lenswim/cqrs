@@ -51,7 +51,11 @@ The system SHALL display the complete conversation context instead of only one f
 
 #### Scenario: Conversation line order
 - **WHEN** an eligible conversation is selected
-- **THEN** the system renders every non-empty line in the conversation in its original order
+- **THEN** the system renders every non-context line in the conversation in its original order
+
+#### Scenario: Context lines omitted
+- **WHEN** a conversation contains a line marked with context line type
+- **THEN** the system excludes that line from the playable conversation because it may disclose participant identities
 
 #### Scenario: Participant labels on visible lines
 - **WHEN** a displayed line belongs to a participant whose identity is visible

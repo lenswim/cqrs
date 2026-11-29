@@ -8,12 +8,12 @@
 
 ## 2. Conversation rendering
 
-- [x] 2.1 Replace the final-line card with the complete non-empty conversation in original order; verify the page test or manual check shows every line and no truncation.
+- [x] 2.1 Replace the final-line card with the complete non-empty speech conversation in original order, excluding `CONTEXT` lines; verify context lines never appear and the remaining lines stay ordered.
 - [x] 2.2 Render names for the visible participant and an anonymous label for lines belonging to a hidden participant, including every line in a one-participant conversation; verify no participant name appears in playable content.
 - [x] 2.3 Remove the `Bekend:` label and the submission rule that rejects the previously known participant; verify two-person games no longer display or enforce that hint.
 
 ## 3. Tests and validation
 
-- [x] 3.1 Update Guess the Quote unit tests for hidden identities, complete line rendering inputs, one-participant hiding, and existing three-attempt behavior; verify `npm test -- --run` passes for the frontend package.
-- [x] 3.2 Run frontend lint/build checks and inspect the page at desktop and mobile widths, including a one-participant conversation; verify no participant name leaks or compile errors remain.
+- [x] 3.1 Update Guess the Quote unit tests for hidden identities, complete speech-line rendering, excluded context lines, one-participant hiding, and existing three-attempt behavior; verify `npm test -- --run` passes for the frontend package.
+- [x] 3.2 Run frontend lint/build checks and inspect the page at desktop and mobile widths, including context-line filtering and a one-participant conversation; verify no participant name leaks or compile errors remain.
 - [x] 3.3 Run OpenSpec validation for the revised change and resolve spec or artifact errors; verify `openspec validate show-full-conversation-in-guess-the-quote --strict` passes.

@@ -7,6 +7,7 @@ Guess the Quote currently asks players to identify a participant from a single f
 ## What Changes
 
 - Replace the single-line quote prompt with the complete conversation, rendered in its original line order.
+- Exclude lines marked as context (`lineType: CONTEXT`) because they can identify or reveal participants.
 - For a two-participant conversation, randomly hide or omit the identity of exactly one participant while displaying the other participant's identity in context.
 - For a one-participant conversation, hide that participant's identity on every displayed line and use that participant as the answer.
 - Remove the `Bekend:` label and the pre-filled-name submission restriction.

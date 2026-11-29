@@ -7,7 +7,8 @@ See `proposal.md`. The current implementation builds `QuoteCandidate` from an el
 ## Goals / Non-Goals
 
 **Goals:**
-- Render all non-empty conversation lines in source order.
+- Render all non-empty speech lines in source order.
+- Exclude `CONTEXT` lines because they can disclose participants.
 - Hide exactly one participant identity in eligible one-person and two-person conversations and use that identity as the answer.
 - Remove the pre-filled `Bekend` hint and its submission exception.
 - Preserve existing one-person, three-attempt, typeahead, and outcome behavior.
@@ -30,10 +31,10 @@ Before rendering, split and normalize each line's participant names using the ex
 
 Alternative considered: hide only one exact line or the final line. That would expose or omit context inconsistently and is rejected.
 
-### Preserve original line order
-Filter only empty text lines and map the remaining `conversation.lines` directly in order. Do not sort or reconstruct lines by participant.
+### Preserve speech line order and omit context
+Filter conversation lines to non-empty entries whose `lineType` is not `CONTEXT`, then map the remaining entries directly in source order. This prevents context metadata from revealing all participant names while preserving the conversational sequence.
 
-Alternative considered: group lines by participant. This would remove conversational chronology and is rejected.
+Alternative considered: render context lines anonymously. This could still expose names through context text and is rejected.
 
 ## Risks / Trade-offs
 

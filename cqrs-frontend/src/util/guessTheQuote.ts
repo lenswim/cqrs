@@ -74,8 +74,7 @@ export function getEligibleQuoteCandidates(
   conversations.forEach((conversation) => {
     if (!isWithinLast365Days(conversation.conversationDate, now)) return;
 
-    const lines = conversation.lines;
-    if (!lines?.some((line) => line.text?.trim().length > 0)) return;
+    if (getPlayableConversationLines(conversation).length === 0) return;
 
     const participants = getConversationParticipants(conversation);
     if (participants.length !== 1 && participants.length !== 2) return;
@@ -117,4 +116,10 @@ export function selectRandomCandidate(
 
 export function participantGuessMatches(guess: string, answer: string): boolean {
   return normalizeParticipantName(guess) === normalizeParticipantName(answer);
+}
+
+export function getPlayableConversationLines(conversation: Conversation): Line[] {
+  return conversation.lines?.filter(
+    (line) => line.lineType !== "CONTEXT" && line.text?.trim().length > 0,
+  ) ?? [];
 }

@@ -4,6 +4,7 @@ import {
   getConversationParticipants,
   getEligibleQuoteCandidates,
   getLineParticipantNames,
+  getPlayableConversationLines,
   getVisibleLineParticipantNames,
   isWithinLast365Days,
   participantGuessMatches,
@@ -100,5 +101,28 @@ describe("guess the quote", () => {
     ], new Date(2026, 10, 29));
 
     expect(selectRandomCandidate(candidates, () => 0.99)?.participants).toHaveLength(1);
+  });
+
+  it("excludes context lines and keeps speech lines in order", () => {
+    const convo = conversation(
+      "context",
+      "2026-11-20",
+      ["Ada Lovelace", "Grace Hopper"],
+      "Eerste zin",
+      [
+        { text: "Ada en Grace zijn samen", punchLine: false, lineType: "CONTEXT", participants: [] },
+        { text: "Tweede zin", punchLine: false, lineType: "SPEECH", participants: [{ name: "Ada Lovelace", victim: false }] },
+        { text: "   ", punchLine: false, lineType: "SPEECH", participants: [] },
+      ],
+    );
+
+    expect(getPlayableConversationLines(convo).map((line) => line.text)).toEqual(["Eerste zin", "Tweede zin"]);
+  });
+
+  it("excludes a context-only conversation from eligibility", () => {
+    const contextOnly = conversation("context-only", "2026-11-20", ["Ada Lovelace"], "Ada en Grace zitten hier");
+    contextOnly.lines[0].lineType = "CONTEXT";
+
+    expect(getEligibleQuoteCandidates([contextOnly], new Date(2026, 10, 29))).toEqual([]);
   });
 });
