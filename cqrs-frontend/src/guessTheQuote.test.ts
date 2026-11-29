@@ -3,18 +3,20 @@ import type { Conversation, Line } from "./types/types";
 import {
   getConversationParticipants,
   getEligibleQuoteCandidates,
+  getLineParticipantNames,
+  getVisibleLineParticipantNames,
   isWithinLast365Days,
   participantGuessMatches,
   selectRandomCandidate,
 } from "./util/guessTheQuote";
 
-function conversation(id: string, date: string, participants: string[], finalText = "Laatste zin") : Conversation {
+function conversation(id: string, date: string, participants: string[], finalText = "Laatste zin", extraLines: Line[] = []): Conversation {
   const lines: Line[] = [{
     text: finalText,
     punchLine: false,
     lineType: "SPEECH",
     participants: participants.map((name) => ({ name, victim: false })),
-  }];
+  }, ...extraLines];
 
   return { id, conversationDate: date, createdOn: `${date}T10:00:00Z`, likes: 0, lines };
 }
@@ -39,16 +41,39 @@ describe("guess the quote", () => {
     expect(eligible).toEqual([]);
   });
 
-  it("pre-fills a random participant and uses the other as the answer", () => {
+  it("requires at least one non-empty line", () => {
+    const eligible = getEligibleQuoteCandidates([
+      conversation("empty", "2026-11-20", ["Ada"], "   "),
+      conversation("valid", "2026-11-20", ["Ada"], "Zichtbare zin"),
+    ], new Date(2026, 10, 29));
+
+    expect(eligible).toHaveLength(1);
+    expect(eligible[0].conversation.id).toBe("valid");
+  });
+
+  it("hides a random participant and uses that participant as the answer", () => {
     vi.spyOn(Math, "random").mockReturnValueOnce(0);
     const candidates = getEligibleQuoteCandidates([
       conversation("2", "2026-11-20", ["Ada Lovelace", "Grace Hopper"]),
     ], new Date(2026, 10, 29));
 
     expect(candidates).toHaveLength(1);
-    expect(candidates[0].prefilledParticipant).toBe("Ada Lovelace");
-    expect(candidates[0].answerParticipant).toBe("Grace Hopper");
+    expect(candidates[0].hiddenParticipant).toBe("Ada Lovelace");
+    expect(candidates[0].visibleParticipant).toBe("Grace Hopper");
+    expect(candidates[0].answerParticipant).toBe("Ada Lovelace");
     vi.restoreAllMocks();
+  });
+
+  it("splits line participant names and removes the hidden participant", () => {
+    const line: Line = {
+      text: "Samenwerken",
+      punchLine: false,
+      lineType: "SPEECH",
+      participants: [{ name: "Ada Lovelace en Grace Hopper", victim: false }],
+    };
+
+    expect(getLineParticipantNames(line)).toEqual(["Ada Lovelace", "Grace Hopper"]);
+    expect(getVisibleLineParticipantNames(line, "Grace Hopper")).toEqual(["Ada Lovelace"]);
   });
 
   it("matches only normalized missing participant names", () => {

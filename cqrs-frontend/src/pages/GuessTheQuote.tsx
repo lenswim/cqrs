@@ -6,6 +6,7 @@ import { supabase } from "../util/supabase";
 import type { Conversation } from "../types/types";
 import {
   getEligibleQuoteCandidates,
+  getVisibleLineParticipantNames,
   normalizeConversation,
   participantGuessMatches,
   selectRandomCandidate,
@@ -69,11 +70,6 @@ export default function GuessTheQuote() {
 
     if (attempts.some((attempt) => normalizeParticipantName(attempt) === normalizeParticipantName(trimmedGuess))) {
       setMessage("Je hebt deze naam al geprobeerd.");
-      return;
-    }
-
-    if (candidate.prefilledParticipant && normalizeParticipantName(trimmedGuess) === normalizeParticipantName(candidate.prefilledParticipant)) {
-      setMessage("Die naam stond al ingevuld. Raad de andere deelnemer.");
       return;
     }
 
@@ -170,7 +166,7 @@ export default function GuessTheQuote() {
       <VStack align="stretch" gap={6}>
         <Box textAlign="center">
           <Text {...stylePresets.pageTitle} color={theme.text.primary}>Guess the Quote</Text>
-          <Text color={theme.text.secondary}>Raad wie deze laatste zin heeft gezegd.</Text>
+          <Text color={theme.text.secondary}>Raad welke deelnemer ontbreekt in dit gesprek.</Text>
         </Box>
 
         <Box
@@ -178,19 +174,43 @@ export default function GuessTheQuote() {
           border="1px solid"
           borderColor={theme.border.light}
           borderRadius="12px"
-          p={{ base: 5, md: 8 }}
+          p={{ base: 4, md: 6 }}
           boxShadow={theme.shadow.md}
-          textAlign="center"
         >
-          <Text fontSize={{ base: "22px", md: "32px" }} fontWeight="700" color={theme.text.primary} lineHeight="1.5">
-            “{candidate.finalLine.text}”
-          </Text>
+          <VStack align="stretch" gap={3}>
+            {candidate.conversation.lines
+              .filter((line) => line.text?.trim().length > 0)
+              .map((line, index) => {
+                const visibleNames = getVisibleLineParticipantNames(line, candidate.hiddenParticipant);
+                const isHiddenLine = candidate.hiddenParticipant !== null && visibleNames.length === 0;
 
-          {candidate.prefilledParticipant && status === "playing" && (
-            <Text mt={5} color={theme.text.accent} fontWeight="600">
-              Bekend: {candidate.prefilledParticipant}
-            </Text>
-          )}
+                return (
+                  <Flex
+                    key={`${index}-${line.text}`}
+                    align="start"
+                    gap={3}
+                    direction={index % 2 === 0 ? "row" : "row-reverse"}
+                  >
+                    <Box
+                      maxW="78%"
+                      ml={index % 2 === 0 ? 0 : "auto"}
+                      mr={index % 2 === 0 ? "auto" : 0}
+                      px={4}
+                      py={3}
+                      borderRadius="12px"
+                      bg={theme.background.tertiary}
+                    >
+                      <Text fontSize="12px" fontWeight="700" color={theme.text.accent} mb={1}>
+                        {isHiddenLine ? "Deelnemer verborgen" : visibleNames.join(" & ") || "Gesprek"}
+                      </Text>
+                      <Text color={theme.text.primary} lineHeight="1.5">
+                        {line.text}
+                      </Text>
+                    </Box>
+                  </Flex>
+                );
+              })}
+          </VStack>
         </Box>
 
         {status === "playing" ? (

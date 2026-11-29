@@ -3,9 +3,9 @@ import { normalizeParticipantName, splitParticipantNames } from "./participantNa
 
 export interface QuoteCandidate {
   conversation: Conversation;
-  finalLine: Line;
   participants: string[];
-  prefilledParticipant: string | null;
+  hiddenParticipant: string | null;
+  visibleParticipant: string | null;
   answerParticipant: string;
 }
 
@@ -34,6 +34,27 @@ export function getConversationParticipants(conversation: Conversation): string[
   return Array.from(names.values()).sort((a, b) => a.localeCompare(b));
 }
 
+export function getLineParticipantNames(line: Line): string[] {
+  const names = new Map<string, string>();
+
+  line.participants?.forEach((participant) => {
+    splitParticipantNames(participant.name).forEach((name) => {
+      const trimmed = name.trim();
+      const key = normalizeParticipantName(trimmed);
+      if (trimmed && !names.has(key)) names.set(key, trimmed);
+    });
+  });
+
+  return Array.from(names.values());
+}
+
+export function getVisibleLineParticipantNames(line: Line, hiddenParticipant: string | null): string[] {
+  if (!hiddenParticipant) return getLineParticipantNames(line);
+  return getLineParticipantNames(line).filter(
+    (name) => normalizeParticipantName(name) !== normalizeParticipantName(hiddenParticipant),
+  );
+}
+
 export function isWithinLast365Days(conversationDate: string, now = new Date()): boolean {
   const date = new Date(`${conversationDate.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return false;
@@ -54,8 +75,7 @@ export function getEligibleQuoteCandidates(
     if (!isWithinLast365Days(conversation.conversationDate, now)) return;
 
     const lines = conversation.lines;
-    const finalLine = lines?.[lines.length - 1];
-    if (!finalLine || finalLine.text.trim().length === 0) return;
+    if (!lines?.some((line) => line.text?.trim().length > 0)) return;
 
     const participants = getConversationParticipants(conversation);
     if (participants.length !== 1 && participants.length !== 2) return;
@@ -63,24 +83,24 @@ export function getEligibleQuoteCandidates(
     if (participants.length === 1) {
       candidates.push({
         conversation,
-        finalLine,
         participants,
-        prefilledParticipant: null,
+        hiddenParticipant: null,
+        visibleParticipant: null,
         answerParticipant: participants[0],
       });
       return;
     }
 
-    const prefilledIndex = Math.floor(Math.random() * 2);
-    const prefilledParticipant = participants[prefilledIndex];
-    const answerParticipant = participants.find((name) => name !== prefilledParticipant)!;
+    const hiddenIndex = Math.floor(Math.random() * 2);
+    const hiddenParticipant = participants[hiddenIndex];
+    const visibleParticipant = participants.find((name) => name !== hiddenParticipant)!;
 
     candidates.push({
       conversation,
-      finalLine,
       participants,
-      prefilledParticipant,
-      answerParticipant,
+      hiddenParticipant,
+      visibleParticipant,
+      answerParticipant: hiddenParticipant,
     });
   });
 
