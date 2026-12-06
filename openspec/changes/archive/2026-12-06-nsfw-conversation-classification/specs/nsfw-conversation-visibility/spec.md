@@ -49,3 +49,11 @@ The authenticated NSFW page SHALL show only conversations marked NSFW.
 #### Scenario: No NSFW conversations exist
 - **WHEN** an authenticated visitor opens `/nsfw` and no conversation is marked NSFW
 - **THEN** the page shows an appropriate empty state
+
+#### Scenario: Backend round trip preserves classification
+- **WHEN** a new conversation is marked NSFW in the form and accepted by the backend
+- **THEN** the stored conversation contains `isNsfw: true` and later reads expose that true value to filtering surfaces
+
+#### Scenario: Non-NSFW backend payload remains false
+- **WHEN** a new conversation is not marked NSFW or omits the flag
+- **THEN** the backend stores `isNsfw: false` and later reads treat it as a normal conversation

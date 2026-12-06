@@ -30,6 +30,8 @@ Conversations are stored as JSON objects in the `conversations` table and consum
 
 - **Keep creation opt-in.** The new-conversation form displays an unchecked NSFW checkbox. The frontend payload and Edge Function both carry and validate `isNsfw`, preventing a missing flag from accidentally classifying a newly created conversation as NSFW.
 
+- **Use the Edge Function as the persistence authority.** The submitted `isNsfw` value is validated by the create-conversation function and written into the stored conversation JSON. A missing value is stored as `false`; a true value must remain true after storage so subsequent frontend filtering is correct.
+
 - **Filter all general conversation-derived views.** Consumers of `useConversationList`, including list, statistics, social graph, and punchline displays, receive normal conversations only. Any direct Supabase fetch used for a general or game surface must apply the same helper or database filter.
 
 ## Risks / Trade-offs

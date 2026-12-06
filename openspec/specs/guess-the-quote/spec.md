@@ -7,7 +7,7 @@ Provides an interactive Guess the Quote challenge that tests whether users can i
 ## Requirements
 
 ### Requirement: Eligible recent quote selection
-The system SHALL select a random final line only from conversations dated within the most recent 365 days that contain exactly one or two unique individual participants across all of their lines.
+The system SHALL select a random final line only from non-NSFW conversations dated within the most recent 365 days that contain exactly one or two unique individual participants across all of their lines.
 
 #### Scenario: Eligible one-participant conversation
 - **WHEN** the page loads and a recent conversation has exactly one unique individual participant across all of its lines
@@ -32,6 +32,10 @@ The system SHALL select a random final line only from conversations dated within
 #### Scenario: Conversation date uses the inclusive boundary
 - **WHEN** a conversation date is exactly 365 days before the current date or later
 - **THEN** the system treats it as eligible for participant-count and final-line checks
+
+#### Scenario: Conversation marked NSFW
+- **WHEN** a conversation is marked NSFW
+- **THEN** the system excludes it from Guess the Quote candidate selection
 
 ### Requirement: Whole-conversation participant counting
 The system SHALL derive unique individual participant names from every line in a conversation and SHALL split combined entries before counting.

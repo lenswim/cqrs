@@ -88,6 +88,8 @@ export function AuthControls() {
             onChange={(event) => setEmail(event.target.value)}
             mb="8px"
             bg={theme.background.primary}
+            color={theme.text.primary}
+            _placeholder={{ color: theme.text.secondary }}
           />
           <Input
             aria-label="Wachtwoord"
@@ -97,6 +99,8 @@ export function AuthControls() {
             onChange={(event) => setPassword(event.target.value)}
             mb="8px"
             bg={theme.background.primary}
+            color={theme.text.primary}
+            _placeholder={{ color: theme.text.secondary }}
           />
           {error && <Text color="red.500" fontSize="12px" mb="8px">{error}</Text>}
           <Button type="submit" width="100%" loading={submitting} transition={transitions.fast}>

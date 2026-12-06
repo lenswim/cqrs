@@ -24,7 +24,7 @@ const lineSchema = z.discriminatedUnion("lineType", [
 ]);
 
 const conversationSchema = z.object({
-  id: z.uuid(),
+  id: z.string().uuid(),
   lines: z.array(lineSchema),
   createdOn: z.string(),
   conversationDate: z.string().nonempty("conversation date is required"),
