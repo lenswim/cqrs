@@ -2,6 +2,7 @@ import { Flex, Text } from '@chakra-ui/react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { lightTheme, darkTheme, spacing, transitions, responsivePadding, responsiveSpacing } from '../../styles/theme';
 import { MobileMenu } from './MobileMenu';
+import { AuthControls } from '../auth/AuthControls';
 
 export function Header() {
   const { mode, toggleTheme } = useTheme();
@@ -28,30 +29,32 @@ export function Header() {
         CQRS
       </Text>
 
-      {/* Theme Toggle */}
-      <Flex
-        align="center"
-        gap={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
-        cursor="pointer"
-        onClick={toggleTheme}
-        px={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
-        py={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
-        borderRadius="20px"
-        bg={theme.background.tertiary}
-        border="1px solid"
-        borderColor={theme.border.medium}
-        transition={transitions.fast}
-        _hover={{
-          bg: theme.background.cardHover,
-          borderColor: theme.border.dark,
-        }}
-      >
-        <Text fontSize={{ base: '14px', md: '18px' }}>
-          {mode === 'light' ? '🌙' : '☀️'}
-        </Text>
-        <Text fontSize={{ base: '11px', md: '13px' }} fontWeight="600" color={theme.text.primary} display={{ base: 'none', md: 'block' }}>
-          {mode === 'light' ? 'Dark' : 'Light'} Mode
-        </Text>
+      <Flex align="center" gap={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}>
+        <AuthControls />
+        <Flex
+          align="center"
+          gap={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
+          cursor="pointer"
+          onClick={toggleTheme}
+          px={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
+          py={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
+          borderRadius="20px"
+          bg={theme.background.tertiary}
+          border="1px solid"
+          borderColor={theme.border.medium}
+          transition={transitions.fast}
+          _hover={{
+            bg: theme.background.cardHover,
+            borderColor: theme.border.dark,
+          }}
+        >
+          <Text fontSize={{ base: '14px', md: '18px' }}>
+            {mode === 'light' ? '🌙' : '☀️'}
+          </Text>
+          <Text fontSize={{ base: '11px', md: '13px' }} fontWeight="600" color={theme.text.primary} display={{ base: 'none', md: 'block' }}>
+            {mode === 'light' ? 'Dark' : 'Light'} Mode
+          </Text>
+        </Flex>
       </Flex>
     </Flex>
   );

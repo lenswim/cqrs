@@ -1,6 +1,7 @@
 import { Box, VStack, Flex, Text } from '@chakra-ui/react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { lightTheme, darkTheme, spacing, transitions, responsivePadding, responsiveSpacing } from '../../styles/theme';
 
 interface NavItemProps {
@@ -43,6 +44,7 @@ export function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { mode } = useTheme();
+  const { isAuthenticated } = useAuth();
   const theme = mode === 'light' ? lightTheme : darkTheme;
 
   const navItems = [
@@ -52,6 +54,7 @@ export function Sidebar() {
     { icon: '🎯', label: 'Guess the Quote', path: '/guessTheQuote' },
     { icon: '📊', label: 'Statistics', path: '/statistics' },
     { icon: '🕸️', label: 'Social Web', path: '/social' },
+    ...(isAuthenticated ? [{ icon: '🔞', label: 'NSFW', path: '/nsfw' }] : []),
     { icon: '📑', label: 'Docs', path: 'https://lenswim.github.io/cqrs/' },
   ];
 

@@ -19,11 +19,11 @@ export function useConversationForm(onSuccess?: () => void, onFailure?: (message
   const handleLineChange = (
     index: number,
     field: keyof LineData,
-    value: any
+    value: unknown
   ) => {
     setLines((prev) => {
       const next = [...prev];
-      next[index] = { ...next[index], [field]: value };
+      next[index] = { ...next[index], [field]: value } as LineData;
       return next;
     });
   };
@@ -77,8 +77,8 @@ export function useConversationForm(onSuccess?: () => void, onFailure?: (message
       }
 
       onSuccess?.();
-    } catch (err: any) {
-      onFailure?.(err.message);
+    } catch (err: unknown) {
+      onFailure?.(err instanceof Error ? err.message : "Server error");
     }
   };
 
