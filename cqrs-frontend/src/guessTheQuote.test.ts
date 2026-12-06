@@ -6,7 +6,7 @@ import {
   getLineParticipantNames,
   getPlayableConversationLines,
   getVisibleLineParticipantNames,
-  isWithinLast365Days,
+  isWithinLast500Days,
   participantGuessMatches,
   selectRandomCandidate,
 } from "./util/guessTheQuote";
@@ -30,8 +30,8 @@ describe("guess the quote", () => {
 
   it("includes the rolling 365-day boundary", () => {
     const now = new Date(2026, 10, 29);
-    expect(isWithinLast365Days("2025-11-29", now)).toBe(true);
-    expect(isWithinLast365Days("2025-11-28", now)).toBe(false);
+    expect(isWithinLast500Days("2025-11-29", now)).toBe(true);
+    expect(isWithinLast500Days("2025-11-28", now)).toBe(false);
   });
 
   it("excludes conversations with zero or more than two participants", () => {

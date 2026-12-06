@@ -55,13 +55,13 @@ export function getVisibleLineParticipantNames(line: Line, hiddenParticipant: st
   );
 }
 
-export function isWithinLast365Days(conversationDate: string, now = new Date()): boolean {
+export function isWithinLast500Days(conversationDate: string, now = new Date()): boolean {
   const date = new Date(`${conversationDate.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return false;
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const lowerBound = new Date(today);
-  lowerBound.setDate(lowerBound.getDate() - 365);
+  lowerBound.setDate(lowerBound.getDate() - 500);
   return date >= lowerBound && date <= today;
 }
 
@@ -72,9 +72,10 @@ export function getEligibleQuoteCandidates(
   const candidates: QuoteCandidate[] = [];
 
   conversations.forEach((conversation) => {
-    if (!isWithinLast365Days(conversation.conversationDate, now)) return;
+    if (!isWithinLast500Days(conversation.conversationDate, now)) return;
 
-    if (getPlayableConversationLines(conversation).length === 0) return;
+    const lines = conversation.lines;
+    if (!lines?.some((line) => line.text?.trim().length > 0)) return;
 
     const participants = getConversationParticipants(conversation);
     if (participants.length !== 1 && participants.length !== 2) return;
