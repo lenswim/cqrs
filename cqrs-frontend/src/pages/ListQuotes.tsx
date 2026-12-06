@@ -154,6 +154,8 @@ export default function ListQuotes() {
         allYears,
         selectedParticipants,
         selectedYears,
+        keyword,
+        setKeyword,
         toggleParticipantFilter,
         toggleYearFilter,
         clearFilters,
@@ -162,7 +164,11 @@ export default function ListQuotes() {
         pendingLikeIds,
     } = useConversationList(initialParticipant);
 
-    const hasActiveFilters = selectedParticipants.length > 0 || selectedYears.length > 0;
+    const trimmedKeyword = keyword.trim();
+    const hasKeywordValidationError = trimmedKeyword.length > 0 && trimmedKeyword.length < 3;
+    const hasActiveFilters = selectedParticipants.length > 0 ||
+        selectedYears.length > 0 ||
+        trimmedKeyword.length >= 3;
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -179,7 +185,7 @@ export default function ListQuotes() {
         queueMicrotask(() => {
             setCurrentPage(1);
         });
-    }, [selectedParticipants, selectedYears]);
+    }, [selectedParticipants, selectedYears, keyword]);
 
     const goToPage = (page: number) => {
         setCurrentPage(page);
@@ -232,6 +238,50 @@ export default function ListQuotes() {
                     overflowY={{ md: 'auto' }}
                     mb={{ base: responsiveSpacing.mobile, md: 0 }}
                 >
+                    {/* Search Field */}
+                    <Box mb={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}>
+                        <Text
+                            display="block"
+                            fontSize="13px"
+                            fontWeight="700"
+                            color={theme.text.primary}
+                            textTransform="uppercase"
+                            letterSpacing="0.1em"
+                            mb={{ base: responsiveSpacing.mobile, md: responsiveSpacing.tablet }}
+                        >
+                            🔍 Keyword
+                        </Text>
+                        <Input
+                            id="quote-keyword-search"
+                            aria-label="Search quotes by keyword"
+                            type="search"
+                            placeholder="Search quotes..."
+                            value={keyword}
+                            onChange={(event) => setKeyword(event.target.value)}
+                            size="sm"
+                            bg={theme.background.secondary}
+                            border="1px solid"
+                            borderColor={hasKeywordValidationError ? theme.text.accent : theme.border.dark}
+                            color={theme.text.primary}
+                            _placeholder={{ color: theme.text.secondary }}
+                            _focus={{
+                                borderColor: theme.text.accent,
+                                boxShadow: `0 0 0 1px ${theme.text.accent}`,
+                            }}
+                            aria-describedby={hasKeywordValidationError ? "quote-keyword-validation" : undefined}
+                        />
+                        {hasKeywordValidationError && (
+                            <Text
+                                id="quote-keyword-validation"
+                                role="alert"
+                                fontSize="12px"
+                                color={theme.text.accent}
+                                mt={1}
+                            >
+                                Enter at least 3 characters to search.
+                            </Text>
+                        )}
+                    </Box>
                     <FilterSection
                         title="Participants"
                         icon="👥"
@@ -334,7 +384,7 @@ export default function ListQuotes() {
                                             pageNum = i + 1;
                                         } else if (currentPage <= 4) {
                                             pageNum = i + 1;
-                                        } else if (currentPage >= totalPages - 3) {
+                                        } else if (currentPage > totalPages - 4) {
                                             pageNum = totalPages - 6 + i;
                                         } else {
                                             pageNum = currentPage - 3 + i;
@@ -344,22 +394,21 @@ export default function ListQuotes() {
                                             <Box
                                                 key={pageNum}
                                                 as="button"
+                                                aria-label={`Page ${pageNum}`}
                                                 px={3}
                                                 py={1}
-                                                minW="32px"
-                                                fontSize="13px"
-                                                fontWeight={currentPage === pageNum ? '700' : '500'}
-                                                bg={currentPage === pageNum ? theme.text.accent : theme.background.secondary}
-                                                color={currentPage === pageNum ? theme.text.inverse : theme.text.primary}
+                                                fontSize="14px"
+                                                onClick={() => goToPage(pageNum)}
+                                                bg={theme.background.secondary}
+                                                color={theme.text.primary}
                                                 border="1px solid"
-                                                borderColor={currentPage === pageNum ? theme.text.accent : theme.border.dark}
+                                                borderColor={theme.border.dark}
                                                 borderRadius="4px"
                                                 cursor="pointer"
                                                 transition={transitions.fast}
-                                                _hover={{
-                                                    bg: currentPage === pageNum ? theme.text.accent : theme.background.tertiary,
-                                                }}
-                                                onClick={() => goToPage(pageNum)}
+                                                _hover={{ bg: theme.background.tertiary }}
+                                                opacity={pageNum === currentPage ? 0.6 : 1}
+                                                pointerEvents={pageNum === currentPage ? 'none' : 'auto'}
                                             >
                                                 {pageNum}
                                             </Box>
@@ -410,11 +459,6 @@ export default function ListQuotes() {
                                     </Box>
                                 </Flex>
                             )}
-
-                            {/* Pagination Info */}
-                            <Text fontSize="13px" color={theme.text.secondary} textAlign="center" mt={4}>
-                                Showing {startIndex + 1}-{Math.min(endIndex, conversations.length)} of {conversations.length} conversations
-                            </Text>
                         </>
                     )}
                 </Box>

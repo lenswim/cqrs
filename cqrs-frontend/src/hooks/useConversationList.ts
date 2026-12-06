@@ -3,6 +3,7 @@ import type {Conversation, Punchline} from "../types/types";
 import { supabase } from "../util/supabase";
 import { participantNameMatches, splitParticipantNames } from "../util/participantNames";
 import { getGeneralPunchlines, partitionConversations } from "../util/conversationVisibility";
+import { conversationMatchesKeyword, normalizeKeyword } from "../util/quoteKeywordFilter";
 
 const LIKED_CONVERSATIONS_KEY = "cqrs-liked-conversations";
 
@@ -25,6 +26,7 @@ export function useConversationList(initialParticipant?: string | null) {
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [likedIds, setLikedIds] = useState<Set<string>>(readPersistedLikedIds);
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(new Set());
+  const [keyword, setKeyword] = useState<string>("");
 
   useEffect(() => {
     localStorage.setItem(LIKED_CONVERSATIONS_KEY, JSON.stringify([...likedIds]));
@@ -216,7 +218,10 @@ export function useConversationList(initialParticipant?: string | null) {
     const yearMatch = selectedYears.length === 0 ||
       selectedYears.includes(new Date(convo.conversationDate).getFullYear());
 
-    return participantMatch && yearMatch;
+    const keywordMatch = normalizeKeyword(keyword).length < 3 ||
+      conversationMatchesKeyword(convo, keyword);
+
+    return participantMatch && yearMatch && keywordMatch;
   });
 
   const toggleParticipantFilter = (name: string, isChecked: boolean) => {
@@ -238,6 +243,7 @@ export function useConversationList(initialParticipant?: string | null) {
   const clearFilters = () => {
     setSelectedParticipants([]);
     setSelectedYears([]);
+    setKeyword("");
   };
 
   return {
@@ -246,6 +252,8 @@ export function useConversationList(initialParticipant?: string | null) {
     allYears,
     selectedParticipants,
     selectedYears,
+    keyword,
+    setKeyword,
     toggleParticipantFilter,
     toggleYearFilter,
     clearFilters,
