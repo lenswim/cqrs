@@ -8,6 +8,7 @@ import ListQuotes from "./pages/ListQuotes";
 import Statistics from "./pages/Statistics";
 import SocialGraph from "./pages/Social";
 import GuessTheQuote from "./pages/GuessTheQuote";
+import ResetPassword from "./pages/ResetPassword";
 import Nsfw from "./pages/Nsfw";
 import { ProtectedRoute } from "./components/auth";
 import { Toaster, createToaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from "@chakra-ui/react";
@@ -27,6 +28,7 @@ export default function App() {
                         <Route path="/statistics" element={<Statistics />} />
                         <Route path="/social" element={<SocialGraph />} />
                         <Route path="/guessTheQuote" element={<GuessTheQuote />} />
+                        <Route path="/reset-password" element={<ResetPassword />} />
                         <Route path="/nsfw" element={<ProtectedRoute><Nsfw /></ProtectedRoute>} />
                     </Routes>
                     <Toaster toaster={toaster}>
