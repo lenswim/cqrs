@@ -49,3 +49,7 @@ The system SHALL allow a visitor to authenticate with a Supabase account and SHA
 #### Scenario: Successful sign-out
 - **WHEN** an authenticated visitor chooses to sign out
 - **THEN** the system ends the Supabase session and removes the NSFW route and navigation access
+
+#### Scenario: Successful password setup
+- **WHEN** an invited visitor completes the password-reset flow and Supabase establishes or preserves an authenticated session
+- **THEN** the system allows immediate navigation to `/nsfw`

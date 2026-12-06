@@ -18,6 +18,7 @@ export interface Conversation {
     conversationDate: string; // ISO date string
     createdOn: string;        // ISO datetime string
     likes: number;
+    isNsfw?: boolean;
     lines: Line[];
 }
 

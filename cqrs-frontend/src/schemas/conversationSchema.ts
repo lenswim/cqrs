@@ -43,7 +43,8 @@ const conversationSchema = z.object({
   id: z.uuid(),
   lines: z.array(lineSchema),
   createdOn: z.string(),
-  conversationDate: z.string().nonempty("conversation date is required")
+  conversationDate: z.string().nonempty("conversation date is required"),
+  isNsfw: z.boolean().optional().default(false)
 });
 
 export default conversationSchema;

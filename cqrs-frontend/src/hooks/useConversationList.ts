@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import type {Conversation, Punchline} from "../types/types";
 import { supabase } from "../util/supabase";
 import { participantNameMatches, splitParticipantNames } from "../util/participantNames";
+import { getGeneralPunchlines, partitionConversations } from "../util/conversationVisibility";
 
 const LIKED_CONVERSATIONS_KEY = "cqrs-liked-conversations";
 
@@ -134,16 +135,19 @@ export function useConversationList(initialParticipant?: string | null) {
         const convo = item.conversation ?? item;
         return {
           ...convo,
+          isNsfw: convo.isNsfw === true,
           likes: Number(convo.likes ?? 0),
           lines: typeof convo.lines === 'string' ? JSON.parse(convo.lines) : convo.lines
         };
       });
 
-      setConversations(normalized);
+      const { general } = partitionConversations(normalized);
+
+      setConversations(general);
       setLikedIds(() => {
         const persisted = readPersistedLikedIds();
         const next = new Set<string>();
-        normalized.forEach((conversation) => {
+        general.forEach((conversation) => {
           if (persisted.has(conversation.id)) {
             next.add(conversation.id);
           }
@@ -189,17 +193,7 @@ export function useConversationList(initialParticipant?: string | null) {
     )
   ).sort((a, b) => a.localeCompare(b));
 
-  const allPunchlines : Punchline[] = Array.from(
-      new Set(
-          conversations
-              .flatMap(convo => convo.lines)
-              .filter(line => line.punchLine)
-              .map(line => ({
-                  text: line.text,
-                  author: line.participants?.[0]?.name ?? ""
-              }))
-      )
-  );
+  const allPunchlines: Punchline[] = getGeneralPunchlines(conversations);
 
   const allYears = Array.from(
     new Set(

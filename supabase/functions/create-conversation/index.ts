@@ -28,7 +28,8 @@ const conversationSchema = z.object({
   lines: z.array(lineSchema),
   createdOn: z.string(),
   conversationDate: z.string().nonempty("conversation date is required"),
-  likes: z.number().int().nonnegative().default(0)
+  likes: z.number().int().nonnegative().default(0),
+  isNsfw: z.boolean().optional().default(false)
 });
 
 // Setup CORS headers

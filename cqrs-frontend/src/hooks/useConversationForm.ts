@@ -12,6 +12,7 @@ export interface LineData {
 
 export function useConversationForm(onSuccess?: () => void, onFailure?: (message?: string) => void) {
   const [conversationDate, setConversationDate] = useState("");
+  const [isNsfw, setIsNsfw] = useState(false);
   const [lines, setLines] = useState<LineData[]>([
     { text: "", lineType: "SPEECH" as LineType, punchLine: false, participants: [] },
   ]);
@@ -38,6 +39,7 @@ export function useConversationForm(onSuccess?: () => void, onFailure?: (message
       conversationDate: conversationDate || "",
       createdOn: new Date().toISOString(),
       likes: 0,
+      isNsfw,
       lines: lines.map(l => ({
         text: l.text,
         lineType: l.lineType,
@@ -85,6 +87,8 @@ export function useConversationForm(onSuccess?: () => void, onFailure?: (message
   return {
     conversationDate,
     setConversationDate,
+    isNsfw,
+    setIsNsfw,
     lines,
     handleLineChange,
     addLine,

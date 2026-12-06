@@ -1,4 +1,5 @@
 import { Box, Text } from "@chakra-ui/react";
+import { Checkbox } from "@chakra-ui/react/checkbox";
 import { useTheme } from '../contexts/ThemeContext';
 import { useToaster } from '../contexts/ToasterContext';
 import { lightTheme, darkTheme, transitions, stylePresets, responsivePadding, responsiveSpacing } from '../styles/theme';
@@ -48,6 +49,8 @@ export default function NewQuote() {
         handleLineChange,
         addLine,
         handleSubmit,
+        isNsfw,
+        setIsNsfw,
     } = useConversationForm(handleSuccess, handleError);
 
     return (
@@ -77,6 +80,22 @@ export default function NewQuote() {
                         value={conversationDate}
                         onChange={setConversationDate}
                     />
+                </Box>
+
+                {/* NSFW Classification */}
+                <Box mb={{ base: responsiveSpacing.mobile, md: responsiveSpacing.desktop }}>
+                    <Checkbox.Root
+                        checked={isNsfw}
+                        onCheckedChange={(details: { checked: boolean | 'indeterminate' }) => setIsNsfw(details.checked === true)}
+                    >
+                        <Checkbox.HiddenInput />
+                        <Box display="flex" alignItems="center" gap={2}>
+                            <Checkbox.Control />
+                            <Checkbox.Label fontSize="14px" color={theme.text.primary}>
+                                Mark this conversation as NSFW
+                            </Checkbox.Label>
+                        </Box>
+                    </Checkbox.Root>
                 </Box>
 
                 {/* Lines */}

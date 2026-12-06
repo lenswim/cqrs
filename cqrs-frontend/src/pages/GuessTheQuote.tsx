@@ -14,6 +14,7 @@ import {
   type QuoteCandidate,
 } from "../util/guessTheQuote";
 import { filterParticipantNames, getUniqueParticipantNames, normalizeParticipantName } from "../util/participantNames";
+import { partitionConversations } from "../util/conversationVisibility";
 
 const CONFETTI_COLORS = ["#FF5C8A", "#FFD166", "#06D6A0", "#4D96FF", "#9B5DE5"];
 
@@ -45,9 +46,10 @@ export default function GuessTheQuote() {
       }
 
       const normalized = (data ?? []).map((item) => normalizeConversation(item.conversation));
-      setConversations(normalized);
+      const { general } = partitionConversations(normalized);
+      setConversations(general);
 
-      const eligible = getEligibleQuoteCandidates(normalized);
+      const eligible = getEligibleQuoteCandidates(general);
       setCandidate(selectRandomCandidate(eligible));
       setLoading(false);
     };

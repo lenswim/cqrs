@@ -19,9 +19,12 @@ export function RotatingPunchlines() {
   const [fade, setFade] = useState(true);
 
   useEffect(() => {
+    if (allPunchlines.length === 0) return;
+
     const interval = setInterval(() => {
       setFade(false);
       setTimeout(() => {
+              if (allPunchlines.length === 0) return;
               setCurrentIndex((prev) => (prev + 1) % allPunchlines.length);
               setFade(true);
       }, FADE_DURATION);

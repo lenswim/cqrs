@@ -1,5 +1,6 @@
 import type { Conversation, Line } from "../types/types";
 import { normalizeParticipantName, splitParticipantNames } from "./participantNames";
+import { isNsfwConversation } from "./conversationVisibility";
 
 export interface QuoteCandidate {
   conversation: Conversation;
@@ -12,6 +13,7 @@ export interface QuoteCandidate {
 export function normalizeConversation(conversation: Conversation): Conversation {
   return {
     ...conversation,
+    isNsfw: conversation.isNsfw === true,
     lines: typeof conversation.lines === "string"
       ? JSON.parse(conversation.lines)
       : conversation.lines,
@@ -22,6 +24,7 @@ export function getConversationParticipants(conversation: Conversation): string[
   const names = new Map<string, string>();
 
   conversation.lines?.forEach((line) => {
+    if (line.lineType === "CONTEXT") return;
     line.participants?.forEach((participant) => {
       splitParticipantNames(participant.name).forEach((name) => {
         const trimmed = name.trim();
@@ -61,7 +64,7 @@ export function isWithinLast500Days(conversationDate: string, now = new Date()):
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const lowerBound = new Date(today);
-  lowerBound.setDate(lowerBound.getDate() - 500);
+  lowerBound.setDate(lowerBound.getDate() - 365);
   return date >= lowerBound && date <= today;
 }
 
@@ -72,10 +75,11 @@ export function getEligibleQuoteCandidates(
   const candidates: QuoteCandidate[] = [];
 
   conversations.forEach((conversation) => {
+    if (isNsfwConversation(conversation)) return;
     if (!isWithinLast500Days(conversation.conversationDate, now)) return;
 
     const lines = conversation.lines;
-    if (!lines?.some((line) => line.text?.trim().length > 0)) return;
+    if (!lines?.some((line) => line.lineType === "SPEECH" && line.text?.trim().length > 0)) return;
 
     const participants = getConversationParticipants(conversation);
     if (participants.length !== 1 && participants.length !== 2) return;
