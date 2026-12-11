@@ -12,7 +12,7 @@ export type Node = { id: string };
 export type Link = { source: string; target: string, count: number };
 
 export default function SocialGraph3D() {
-    const { conversations } = useConversationList();
+    const { conversations } = useConversationList({ collection: "all" });
     const socialWeb = useSocialWeb(conversations);
 
     const nodes = socialWeb.nodes;

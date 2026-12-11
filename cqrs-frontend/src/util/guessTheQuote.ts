@@ -82,22 +82,13 @@ export function getEligibleQuoteCandidates(
     if (!lines?.some((line) => line.lineType === "SPEECH" && line.text?.trim().length > 0)) return;
 
     const participants = getConversationParticipants(conversation);
-    if (participants.length !== 1 && participants.length !== 2) return;
+    if (participants.length === 0) return;
 
-    if (participants.length === 1) {
-      candidates.push({
-        conversation,
-        participants,
-        hiddenParticipant: participants[0],
-        visibleParticipant: null,
-        answerParticipant: participants[0],
-      });
-      return;
-    }
-
-    const hiddenIndex = Math.floor(Math.random() * 2);
+    const hiddenIndex = Math.floor(Math.random() * participants.length);
     const hiddenParticipant = participants[hiddenIndex];
-    const visibleParticipant = participants.find((name) => name !== hiddenParticipant)!;
+    const visibleParticipant = participants.length === 1
+      ? null
+      : participants.find((name) => name !== hiddenParticipant) ?? null;
 
     candidates.push({
       conversation,

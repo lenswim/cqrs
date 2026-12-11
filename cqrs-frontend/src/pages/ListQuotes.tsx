@@ -5,6 +5,7 @@ import { lightTheme, darkTheme, transitions, stylePresets, responsiveSpacing } f
 import { ConversationCard } from '../components/conversation';
 import { useConversationList } from '../hooks';
 import { useSearchParams } from 'react-router-dom';
+import { QUOTE_SORT_OPTIONS } from '../util/quoteSorting';
 
 interface FilterSectionProps<T extends string | number> {
   title: string;
@@ -159,6 +160,8 @@ export default function ListQuotes() {
         toggleParticipantFilter,
         toggleYearFilter,
         clearFilters,
+        sortOption,
+        setSortOption,
         toggleLike,
         likedIds,
         pendingLikeIds,
@@ -185,7 +188,7 @@ export default function ListQuotes() {
         queueMicrotask(() => {
             setCurrentPage(1);
         });
-    }, [selectedParticipants, selectedYears, keyword]);
+    }, [selectedParticipants, selectedYears, keyword, sortOption]);
 
     const goToPage = (page: number) => {
         setCurrentPage(page);
@@ -204,27 +207,36 @@ export default function ListQuotes() {
                         {conversations.length} {conversations.length === 1 ? 'conversation' : 'conversations'} found
                     </Text>
                 </Box>
-                {hasActiveFilters && (
-                    <Box
-                        cursor="pointer"
-                        onClick={clearFilters}
-                        px={4}
-                        py={2}
-                        borderRadius="20px"
-                        fontSize="13px"
-                        fontWeight="600"
-                        color={theme.text.accent}
-                        border="1px solid"
-                        borderColor={theme.text.accent}
-                        transition={transitions.fast}
-                        _hover={{
-                            bg: theme.text.accent,
-                            color: theme.text.inverse,
-                        }}
+                <Flex align="center" gap={3}>
+                    <select
+                        value={sortOption}
+                        onChange={(event) => setSortOption(event.target.value as typeof sortOption)}
+                        aria-label="Sort quotes"
+                        style={{ padding: "8px", borderRadius: "6px", background: theme.background.secondary, color: theme.text.primary, border: `1px solid ${theme.border.dark}` }}
                     >
-                        Clear Filters
-                    </Box>
-                )}
+                        {QUOTE_SORT_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                    </select>
+                    {hasActiveFilters && (
+                        <Box
+                            cursor="pointer"
+                            onClick={clearFilters}
+                            px={4}
+                            py={2}
+                            borderRadius="20px"
+                            fontSize="13px"
+                            fontWeight="600"
+                            color={theme.text.accent}
+                            border="1px solid"
+                            borderColor={theme.text.accent}
+                            transition={transitions.fast}
+                            _hover={{ bg: theme.text.accent, color: theme.text.inverse }}
+                        >
+                            Clear Filters
+                        </Box>
+                    )}
+                </Flex>
             </Flex>
 
             <Flex gap={6} align="start">

@@ -34,14 +34,6 @@ describe("guess the quote", () => {
     expect(isWithinLast500Days("2025-11-28", now)).toBe(false);
   });
 
-  it("excludes conversations with zero or more than two participants", () => {
-    const eligible = getEligibleQuoteCandidates([
-      conversation("0", "2026-11-20", []),
-      conversation("3", "2026-11-20", ["Ada", "Grace", "Linus"]),
-    ], new Date(2026, 10, 29));
-    expect(eligible).toEqual([]);
-  });
-
   it("requires at least one non-empty line", () => {
     const eligible = getEligibleQuoteCandidates([
       conversation("empty", "2026-11-20", ["Ada"], "   "),
@@ -124,5 +116,18 @@ describe("guess the quote", () => {
     contextOnly.lines[0].lineType = "CONTEXT";
 
     expect(getEligibleQuoteCandidates([contextOnly], new Date(2026, 10, 29))).toEqual([]);
+  });
+
+  it("excludes zero-participant conversations and includes multi-participant conversations", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const eligible = getEligibleQuoteCandidates([
+      conversation("0", "2026-11-20", []),
+      conversation("3", "2026-11-20", ["Ada", "Grace", "Linus"]),
+    ], new Date(2026, 10, 29));
+    expect(eligible).toHaveLength(1);
+    expect(eligible[0].conversation.id).toBe("3");
+    expect(eligible[0].participants).toEqual(["Ada", "Grace", "Linus"]);
+    expect(eligible[0].hiddenParticipant).toBe("Ada");
+    vi.restoreAllMocks();
   });
 });

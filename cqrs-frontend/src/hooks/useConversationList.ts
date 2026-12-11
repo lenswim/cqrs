@@ -4,6 +4,8 @@ import { supabase } from "../util/supabase";
 import { participantNameMatches, splitParticipantNames } from "../util/participantNames";
 import { getGeneralPunchlines, partitionConversations } from "../util/conversationVisibility";
 import { conversationMatchesKeyword, normalizeKeyword } from "../util/quoteKeywordFilter";
+import { sortConversations, type QuoteSortOption } from "../util/quoteSorting";
+import { getNextLikeState } from "../util/conversationLikes";
 
 const LIKED_CONVERSATIONS_KEY = "cqrs-liked-conversations";
 
@@ -18,7 +20,22 @@ function readPersistedLikedIds(): Set<string> {
   }
 }
 
-export function useConversationList(initialParticipant?: string | null) {
+export type ConversationCollection = "general" | "nsfw" | "all";
+
+export interface UseConversationListOptions {
+  initialParticipant?: string | null;
+  collection?: ConversationCollection;
+}
+
+export function useConversationList(
+  initialParticipantOrOptions?: string | null | UseConversationListOptions,
+) {
+  const options: UseConversationListOptions = typeof initialParticipantOrOptions === "string" || initialParticipantOrOptions == null
+    ? { initialParticipant: initialParticipantOrOptions }
+    : initialParticipantOrOptions;
+  const initialParticipant = options.initialParticipant;
+  const collection = options.collection ?? "general";
+
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
     initialParticipant?.trim() ? [initialParticipant.trim()] : []
@@ -27,6 +44,7 @@ export function useConversationList(initialParticipant?: string | null) {
   const [likedIds, setLikedIds] = useState<Set<string>>(readPersistedLikedIds);
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(new Set());
   const [keyword, setKeyword] = useState<string>("");
+  const [sortOption, setSortOption] = useState<QuoteSortOption>("newest");
 
   useEffect(() => {
     localStorage.setItem(LIKED_CONVERSATIONS_KEY, JSON.stringify([...likedIds]));
@@ -50,9 +68,8 @@ export function useConversationList(initialParticipant?: string | null) {
     }
 
     const previouslyLiked = likedIds.has(conversationId);
-    const nextLiked = !previouslyLiked;
     const currentLikes = Number(target.likes ?? 0);
-    const nextLikes = Math.max(0, nextLiked ? currentLikes + 1 : currentLikes - 1);
+    const { liked: nextLiked, likes: nextLikes } = getNextLikeState(previouslyLiked, currentLikes);
 
     setLikedIds((prev) => {
       const next = new Set(prev);
@@ -116,71 +133,6 @@ export function useConversationList(initialParticipant?: string | null) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let mounted = true;
-
-    const fetchAll = async () => {
-      setError(null);
-      const { data, error } = await supabase
-        .from("conversations")
-        .select("*")
-        .order("conversation->createdOn", { ascending: false })
-        .overrideTypes<Conversation[]>();
-
-      if (!mounted) return;
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-        return;
-      }
-
-      const normalized = (data ?? []).map((item) => {
-        const convo = item.conversation ?? item;
-        return {
-          ...convo,
-          isNsfw: convo.isNsfw === true,
-          likes: Number(convo.likes ?? 0),
-          lines: typeof convo.lines === 'string' ? JSON.parse(convo.lines) : convo.lines
-        };
-      });
-
-      const { general } = partitionConversations(normalized);
-
-      setConversations(general);
-      setLikedIds(() => {
-        const persisted = readPersistedLikedIds();
-        const next = new Set<string>();
-        general.forEach((conversation) => {
-          if (persisted.has(conversation.id)) {
-            next.add(conversation.id);
-          }
-        });
-        return next;
-      });
-      setLoading(false);
-    };
-
-    fetchAll();
-
-    const subscription = supabase
-      .channel("realtime-conversations")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "conversations" },
-        async () => {
-          if (!mounted) return;
-          setLoading(true);
-          await fetchAll();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  useEffect(() => {
     const trimmed = initialParticipant?.trim();
     setSelectedParticipants(trimmed ? [trimmed] : []);
   }, [initialParticipant]);
@@ -224,6 +176,8 @@ export function useConversationList(initialParticipant?: string | null) {
     return participantMatch && yearMatch && keywordMatch;
   });
 
+  const sortedConversations = sortConversations(filteredConversations, sortOption);
+
   const toggleParticipantFilter = (name: string, isChecked: boolean) => {
     if (isChecked) {
       setSelectedParticipants([...selectedParticipants, name]);
@@ -246,8 +200,68 @@ export function useConversationList(initialParticipant?: string | null) {
     setKeyword("");
   };
 
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchAll = async () => {
+      setError(null);
+      const { data, error } = await supabase
+        .from("conversations")
+        .select("*")
+        .order("conversation->createdOn", { ascending: false })
+        .overrideTypes<Conversation[]>();
+
+      if (!mounted) return;
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+        return;
+      }
+
+      const normalized = (data ?? []).map((item) => {
+        const convo = item.conversation ?? item;
+        return {
+          ...convo,
+          isNsfw: convo.isNsfw === true,
+          likes: Number(convo.likes ?? 0),
+          lines: typeof convo.lines === "string" ? JSON.parse(convo.lines) : convo.lines,
+        };
+      });
+
+      const { general, nsfw } = partitionConversations(normalized);
+      const selectedCollection = collection === "nsfw" ? nsfw : collection === "all" ? normalized : general;
+
+      setConversations(selectedCollection);
+      setLikedIds(() => {
+        const persisted = readPersistedLikedIds();
+        const next = new Set<string>();
+        selectedCollection.forEach((conversation) => {
+          if (persisted.has(conversation.id)) next.add(conversation.id);
+        });
+        return next;
+      });
+      setLoading(false);
+    };
+
+    void fetchAll();
+
+    const subscription = supabase
+      .channel(`realtime-conversations-${collection}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "conversations" }, async () => {
+        if (!mounted) return;
+        setLoading(true);
+        await fetchAll();
+      })
+      .subscribe();
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, [collection]);
+
   return {
-    conversations: filteredConversations,
+    conversations: sortedConversations,
     allParticipants,
     allYears,
     selectedParticipants,
@@ -257,6 +271,8 @@ export function useConversationList(initialParticipant?: string | null) {
     toggleParticipantFilter,
     toggleYearFilter,
     clearFilters,
+    sortOption,
+    setSortOption,
     allPunchlines,
     loading,
     error,

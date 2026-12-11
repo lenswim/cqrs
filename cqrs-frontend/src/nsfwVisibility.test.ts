@@ -3,6 +3,7 @@ import conversationSchema from "./schemas/conversationSchema";
 import type { Conversation } from "./types/types";
 import { getGeneralPunchlines, isNsfwConversation, partitionConversations } from "./util/conversationVisibility";
 import { getEligibleQuoteCandidates } from "./util/guessTheQuote";
+import { conversationMatchesKeyword } from "./util/quoteKeywordFilter";
 
 const conversation = (id: string, isNsfw?: boolean): Conversation => ({
   id,
@@ -81,5 +82,15 @@ describe("NSFW conversation visibility", () => {
     expect(getGeneralPunchlines([nsfw, normal])).toEqual([
       { text: "Publieke punchline", author: "Ada Lovelace" },
     ]);
+  });
+
+  it("filters only the NSFW partition with keyword matching", () => {
+    const partitioned = partitionConversations([
+      { ...conversation("nsfw", true), lines: [{ text: "Geheim Ada verhaal", punchLine: false, lineType: "SPEECH", participants: [{ name: "Ada Lovelace", victim: false }] }] },
+      { ...conversation("normal", false), lines: [{ text: "Publiek Ada verhaal", punchLine: false, lineType: "SPEECH", participants: [{ name: "Ada Lovelace", victim: false }] }] },
+    ]);
+
+    expect(partitioned.nsfw.filter((item) => conversationMatchesKeyword(item, "geheim"))).toHaveLength(1);
+    expect(partitioned.nsfw.filter((item) => conversationMatchesKeyword(item, "publiek"))).toHaveLength(0);
   });
 });
